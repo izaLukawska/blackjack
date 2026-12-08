@@ -13,14 +13,14 @@ namespace blackjack {
                 two = 2, three, four, five, six, seven, eight, nine, ten, jack, queen, king, ace
             };
 
-            Card(const Suit& suit, const Rank& rank) : m_suit(suit), m_rank(rank) {}
+            Card(const Suit& suit, const Rank& rank) : mSuit(suit), mRank(rank) {}
 
             const Suit& getSuit() const {
-                return m_suit;
+                return mSuit;
             }
 
             const Rank& getRank() const {
-                return m_rank;
+                return mRank;
             }
 
             int getValue() const;
@@ -28,8 +28,8 @@ namespace blackjack {
             std::string toString() const;
 
         private:
-            Suit m_suit{};
-            Rank m_rank{};
+            Suit mSuit{};
+            Rank mRank{};
 
             std::string rankToString() const;
 

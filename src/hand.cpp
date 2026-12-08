@@ -6,7 +6,7 @@ int blackjack::Hand::cardsTotal() const {
     int sum{0};
     int aces{0};
 
-    for (const auto& card : m_cards) {
+    for (const auto& card : mCards) {
         sum += card.getValue();
         if (card.getRank() == Card::Rank::ace) {
             ++aces;

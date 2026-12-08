@@ -5,7 +5,7 @@ std::string blackjack::Card::toString() const {
 }
 
 std::string blackjack::Card::rankToString() const {
-    switch (m_rank) {
+    switch (mRank) {
         case Rank::two:   return "2";
         case Rank::three: return "3";
         case Rank::four:  return "4";
@@ -24,7 +24,7 @@ std::string blackjack::Card::rankToString() const {
 }
 
 std::string blackjack::Card::suitToString() const {
-    switch (m_suit) {
+    switch (mSuit) {
         case Suit::hearts:   return "H";
         case Suit::diamonds: return "D";
         case Suit::clubs:    return "C";
@@ -34,7 +34,7 @@ std::string blackjack::Card::suitToString() const {
 }
 
 int blackjack::Card::getValue() const {
-    switch(m_rank) {
+    switch(mRank) {
         case Rank::ten:
         case Rank::jack:
         case Rank::queen:
@@ -43,6 +43,6 @@ int blackjack::Card::getValue() const {
         case Rank::ace:
             return 11;
         default:
-            return static_cast<int>(m_rank);
+            return static_cast<int>(mRank);
     }
 }

@@ -12,15 +12,15 @@ namespace blackjack {
             }
 
             void addCard(const Card& card) {
-                m_cards.push_back(card);
+                mCards.push_back(card);
             }
 
             void reset() {
-                m_cards.clear();
+                mCards.clear();
             }
 
             bool isBlackjack() const {
-                return m_cards.size() == 2 && cardsTotal() == 21;
+                return mCards.size() == 2 && cardsTotal() == 21;
             }
 
             bool isBust() const {
@@ -28,7 +28,7 @@ namespace blackjack {
             }
 
         private:
-            std::vector<Card> m_cards{};
+            std::vector<Card> mCards{};
 
             int cardsTotal() const;
     };
