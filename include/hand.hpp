@@ -7,6 +7,10 @@ namespace blackjack {
         public:
             Hand() = default;
 
+            int getHandTotal() const {
+                return cardsTotal();
+            }
+
             void addCard(const Card& card) {
                 m_cards.push_back(card);
             }
