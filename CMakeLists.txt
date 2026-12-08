@@ -9,6 +9,8 @@ add_executable(blackjack
         src/card.cpp
         include/card.hpp
         include/config.hpp
+        include/hand.hpp
+        src/hand.cpp
 )
 
 target_include_directories(blackjack PRIVATE include)
