@@ -6,4 +6,5 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(blackjack src/main.cpp
         src/config.hpp
+        src/types.hpp
 )
