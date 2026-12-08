@@ -1,0 +1,28 @@
+# CMake build directories & generated files
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+Makefile
+*.ninja
+
+# Compiled binaries & object files
+*.o
+*.out
+*.so
+*.a
+
+# Compiled executable names
+/blackjack
+/run_tests
+
+# IntelliJ / CLion local files
+.idea/
+*.iml
+out/
+
+# OS & editor clutter
+.DS_Store
+*.swp
