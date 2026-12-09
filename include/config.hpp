@@ -14,4 +14,8 @@ namespace blackjack::config {
     inline constexpr int kDealerStandValue{17};
     inline constexpr bool kHitSoft17{false}; // false = S17 (dealer stands on all 17s)
     inline constexpr double kBlackjackPayout{1.5}; // 3:2 payout for natural blackjack
+
+    //player defaults
+    inline constexpr int kMinBet{10};
+    inline constexpr int kInitBankroll{1000};
 }

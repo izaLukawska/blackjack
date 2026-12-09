@@ -18,6 +18,8 @@ add_executable(blackjack
         include/random.hpp
         include/round.hpp
         src/round.cpp
+        include/player.hpp
+        src/player.cpp
 )
 
 target_include_directories(blackjack PRIVATE include)

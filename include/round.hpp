@@ -35,7 +35,7 @@ namespace blackjack {
                 return mDealerHand;
             }
 
-            static std::string toString(PlayerOutcome playerOutcome);
+            static constexpr std::string toString(PlayerOutcome playerOutcome);
 
         private:
             Shoe mShoe{};
@@ -48,6 +48,6 @@ namespace blackjack {
 
             void printTotal(bool isPlayer) const;
 
-            static Action toAction(char c);
+            static constexpr Action toAction(char c);
     };
 }
