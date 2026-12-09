@@ -13,6 +13,9 @@ add_executable(blackjack
         src/hand.cpp
         include/deck.hpp
         src/deck.cpp
+        include/shoe.hpp
+        src/shoe.cpp
+        include/random.hpp
 )
 
 target_include_directories(blackjack PRIVATE include)

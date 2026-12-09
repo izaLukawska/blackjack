@@ -19,6 +19,10 @@ namespace blackjack {
 
             std::size_t cardsInDeck() const { return mCards.size(); }
 
+            const std::vector<Card> getCards() const {
+                return mCards;
+            }
+
         private:
             std::vector<Card> mCards{};
             std::mt19937 mRng{};

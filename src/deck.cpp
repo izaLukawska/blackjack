@@ -4,6 +4,7 @@
 #include <stdexcept>
 
 #include "config.hpp"
+#include "random.hpp"
 
 namespace blackjack {
     namespace {
@@ -31,14 +32,6 @@ namespace blackjack {
         };
 
         static_assert(kAllSuits.size() * kAllRanks.size() == config::kCardsPerDeck, "Invalid deck card count");
-
-        std::mt19937 makeSeededRng() {
-            std::random_device rd{};
-            std::array entropy{rd(), rd(), rd(), rd(), rd(), rd(), rd(), rd()};
-            std::seed_seq seeds(entropy.begin(), entropy.end());
-
-            return std::mt19937{seeds};
-        }
     }
 
     Deck::Deck() : mRng{makeSeededRng()} {
