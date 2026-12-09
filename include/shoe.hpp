@@ -12,11 +12,13 @@ namespace blackjack {
         public:
             Shoe();
 
+            void refill();
+
+            Card drawCard();
+
             void shuffle() {
                 std::ranges::shuffle(mShoe, mRng);
             }
-
-            Card drawCard();
 
             bool needsReshuffle() const {
                 return cardsInShoe() < config::kShoeSize * config::kReshuffleThreshold;

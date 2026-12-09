@@ -6,14 +6,21 @@
 
 namespace blackjack {
     Shoe::Shoe() : mRng{makeSeededRng()} {
+        refill();
+    }
+
+    void Shoe::refill() {
+        mShoe.clear();
         mShoe.reserve(config::kShoeSize);
 
-        for(int i{0}; i < config::kDecksInShoe; ++i) {
+        for(std::size_t i{0}; i < config::kDecksInShoe; ++i) {
             Deck deck{};
             while(deck.cardsInDeck() > 0) {
                 mShoe.push_back(deck.drawCard());
             }
         }
+
+        shuffle();
     }
 
     Card Shoe::drawCard() {
