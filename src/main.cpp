@@ -1,15 +1,17 @@
 #include <format>
 #include <iostream>
 #include <string>
+#include "config.hpp"
 #include "hand.hpp"
 #include "round.hpp"
 #include "shoe.hpp"
 
-char getAction(bool isFirstAction) {
+char getAction() {
     std::string action{"\nS - Stand, H - hit"};
-    if(isFirstAction) {
-        action += ", D - double down, R - surrender (resign), or P - split";
-    }
+
+    // if(isFirstAction) {
+    //     action += ", D - double down, R - surrender (resign), or P - split";
+    // }
 
     std::cout << action << '\n';
     char decision{};
@@ -17,34 +19,32 @@ char getAction(bool isFirstAction) {
     return decision;
 }
 
-void handlePlayerRound(blackjack::Shoe& shoe, blackjack::Hand& playerHand) {
-    char firstAction{getAction(true)};
-    if(firstAction == 'h' || firstAction == 'H') {
-        addCardAndPrint(shoe, playerHand, true);
-        printTotal(playerHand, true);
-
-        while(!playerHand.isBust() && playerHand.getHandTotal() < 21) {
-            char nextAction{getAction(false)};
-            if(nextAction != 'h' || nextAction != 'H') {
-                break;
-            }
-            addCardAndPrint(shoe, playerHand, true);
-            printTotal(playerHand, true);
+void handlePlayerTurn(blackjack::Round& round) {
+    while(!round.getPlayerHand().isBust() &&
+          round.getPlayerHand().getHandTotal() < blackjack::config::kBlackjackTarget) {
+        const char nextAction{getAction()};
+        if(nextAction == 's' || nextAction == 'S') {
+            break;
         }
+        round.handlePlayerAction(nextAction);
     }
 }
 
 int main() {
     blackjack::Round round{};
 
-    handlePlayerRound(shoe, playerHand);
-
-    if(round.getPlayerHand().isBust()) {
-        std::cout << "Player busts (dealer wins)\n";
+    if (round.resolvedInitGameState()) {
         return 0;
     }
 
-    round.playDealerTurn();
+    handlePlayerTurn(round);
+
+    if (!round.getPlayerHand().isBust()) {
+        round.playDealerTurn();
+    }
+
+    const blackjack::Round::PlayerOutcome outcome{round.roundOutcome()};
+    std::cout << blackjack::Round::toString(outcome) << '\n';
 
     return 0;
 }

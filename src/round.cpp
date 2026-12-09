@@ -1,11 +1,12 @@
 #include "round.hpp"
 #include <format>
 #include <iostream>
+#include <stdexcept>
 #include "config.hpp"
 
 namespace blackjack {
     void Round::printTotal(const bool isPlayer) const {
-        const Hand hand{isPlayer ? mPlayerHand : mDealerHand};
+        const Hand& hand{isPlayer ? mPlayerHand : mDealerHand};
         std::cout << std::format("TOTAL SCORE ({}): {}\n", isPlayer ? "P" : "D", hand.getHandTotal());
     }
 
@@ -17,7 +18,7 @@ namespace blackjack {
             mDealerHand.addCard(card);
         }
 
-        std::cout << std::format("{} card added: {}\n", isPlayer ? "Player" : "Dealer", card.getValue());
+        std::cout << std::format("{} card added: {}\n", isPlayer ? "P" : "D", card.toString());
     }
 
     void Round::dealInitCards() {
@@ -38,18 +39,95 @@ namespace blackjack {
         printTotal(false);
     }
 
-    void Round::resolveInitGameState() const {
+    bool Round::resolvedInitGameState() const {
         if(mPlayerHand.isBlackjack()) {
             if(mDealerHand.isBlackjack()) {
                 std::cout << "Push (both Blackjack)\n";
             } else {
                 std::cout << "Player Blackjack (pays 1.5x)\n";
             }
+            return true;
         }
+
+        if(mDealerHand.isBlackjack()) {
+            std::cout << "Dealer Blackjack (dealer wins)\n";
+            return true;
+        }
+
+        return false;
     }
 
     Round::Round() {
         dealInitCards();
-        resolveInitGameState();
+    }
+
+    Round::PlayerOutcome Round::roundOutcome() const {
+        if(mPlayerHand.isBust()) {
+            return PlayerOutcome::bust;
+        }
+
+        if(mDealerHand.isBust()) {
+            return PlayerOutcome::win;
+        }
+
+        const int playerTotal{mPlayerHand.getHandTotal()};
+        const int dealerTotal{mDealerHand.getHandTotal()};
+
+        if(playerTotal > dealerTotal) {
+            return PlayerOutcome::win;
+        }
+
+        if(dealerTotal > playerTotal) {
+            return PlayerOutcome::loss;
+        }
+
+        return PlayerOutcome::push;
+    }
+
+    std::string Round::toString(const PlayerOutcome playerOutcome) {
+        switch(playerOutcome) {
+            case PlayerOutcome::win:
+                return "Player won";
+            case PlayerOutcome::loss:
+                return "Player lost";
+            case PlayerOutcome::bust:
+                return "Player busted";
+            case PlayerOutcome::push:
+                return "Push";
+            default:
+                throw std::runtime_error("Invalid outcome");
+        }
+    }
+
+    Round::Action Round::toAction(const char c) {
+        switch(c) {
+            case 'h':
+                return Action::hit;
+            case 's':
+                return Action::stand;
+            case 'd':
+                return Action::doubleDown;
+            case 'r':
+                return Action::surrender;
+            case 'p':
+                return Action::split;
+            default:
+                throw std::runtime_error("Invalid action");
+        }
+    }
+
+    void Round::handlePlayerAction(const char c) {
+        switch(toAction(c)) {
+            case Action::hit:
+                addCardAndPrint(true);
+                printTotal(true);
+                break;
+            case Action::stand:
+                break;
+            case Action::doubleDown:
+            case Action::surrender:
+            case Action::split:
+                throw std::runtime_error("Only S or H allowed!");
+        }
     }
 }

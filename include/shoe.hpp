@@ -24,7 +24,7 @@ namespace blackjack {
                 return cardCount() < config::kShoeSize * config::kReshuffleThreshold;
             }
 
-            std::size_t cardCount()const {
+            std::size_t cardCount() const {
                 return mShoe.size();
             }
 
