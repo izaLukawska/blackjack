@@ -21,11 +21,15 @@ namespace blackjack {
             }
 
             bool needsReshuffle() const {
-                return cardsInShoe() < config::kShoeSize * config::kReshuffleThreshold;
+                return cardCount() < config::kShoeSize * config::kReshuffleThreshold;
             }
 
-            std::size_t cardsInShoe() const {
+            std::size_t cardCount()const {
                 return mShoe.size();
+            }
+
+            std::vector<Card> getCards() const {
+                return mShoe;
             }
 
         private:
