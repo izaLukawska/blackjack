@@ -48,12 +48,30 @@ namespace blackjack {
         mActiveBet *= 2;
     }
 
+    void Player::decreaseBankroll(const int amount) {
+        if(amount < 0) {
+            throw std::runtime_error("Bankroll decrease cannot be negative");
+        }
+        const int reduction{std::max(0, amount)};
+        if(reduction > mBankroll) {
+            throw std::runtime_error("Insufficient bankroll");
+        }
+        mBankroll -= reduction;
+    }
+
+    void Player::increaseBankroll(const int amount) {
+        if(amount < 0) {
+            throw std::runtime_error("Bankroll increase cannot be negative");
+        }
+        mBankroll += std::max(0, amount);
+    }
+
     void Player::resetActiveBet() {
         mActiveBet = 0;
     }
 
     void Player::resetDefaultWager() {
-        mDefaultWager = (config::kMinBet <= mBankroll) ? config::kMinBet : mBankroll;
+        mDefaultWager = config::kMinBet <= mBankroll ? config::kMinBet : mBankroll;
     }
 
     void Player::increaseActiveBet(const Chips chip) {

@@ -2,6 +2,7 @@
 
 #include <string>
 #include "hand.hpp"
+#include "player.hpp"
 #include "shoe.hpp"
 
 namespace blackjack {
@@ -17,9 +18,9 @@ namespace blackjack {
 
             Round();
 
-            // TODO: void handlePlayerInitAction(char c);
+            void handlePlayerInitAction(char choice, Player& player);
 
-            void handlePlayerAction(char c);
+            void handlePlayerAction(char choice);
 
             void playDealerTurn();
 

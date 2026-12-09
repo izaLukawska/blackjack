@@ -31,6 +31,10 @@ namespace blackjack {
                 return mActiveBet;
             }
 
+            void increaseBankroll(int amount);
+
+            void decreaseBankroll(int amount);
+
             void changeDefaultWager(Chips chip);
 
             void increaseActiveBet(Chips chip);

@@ -3,6 +3,7 @@
 #include <iostream>
 #include <stdexcept>
 #include "config.hpp"
+#include "player.hpp"
 
 namespace blackjack {
     void Round::printTotal(const bool isPlayer) const {
@@ -116,8 +117,31 @@ namespace blackjack {
         }
     }
 
-    void Round::handlePlayerAction(const char c) {
-        switch(toAction(c)) {
+    void Round::handlePlayerInitAction(const char choice, Player& player) {
+        switch(toAction(choice)) {
+            case Action::hit:
+                addCardAndPrint(true);
+                printTotal(true);
+                break;
+            case Action::stand:
+                break;
+            case Action::doubleDown:
+                player.doubleActiveBet();
+                addCardAndPrint(true);
+                printTotal(true);
+                break;
+            case Action::surrender:
+                player.decreaseBankroll(player.getActiveBet() / 2);
+                printTotal(true);
+                break;
+            case Action::split:
+                //logic sooon
+                break;
+        }
+    }
+
+    void Round::handlePlayerAction(const char choice) {
+        switch(toAction(choice)) {
             case Action::hit:
                 addCardAndPrint(true);
                 printTotal(true);
