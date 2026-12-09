@@ -1,5 +1,5 @@
 #include "player.hpp"
-
+#include <algorithm>
 #include <stdexcept>
 
 namespace blackjack {
@@ -48,22 +48,22 @@ namespace blackjack {
         mActiveBet *= 2;
     }
 
-    void Player::decreaseBankroll(const int amount) {
+    void Player::decreaseBankroll(const double amount) {
         if(amount < 0) {
             throw std::runtime_error("Bankroll decrease cannot be negative");
         }
-        const int reduction{std::max(0, amount)};
+        const double reduction{std::max(0.0, amount)};
         if(reduction > mBankroll) {
             throw std::runtime_error("Insufficient bankroll");
         }
         mBankroll -= reduction;
     }
 
-    void Player::increaseBankroll(const int amount) {
+    void Player::increaseBankroll(const double amount) {
         if(amount < 0) {
             throw std::runtime_error("Bankroll increase cannot be negative");
         }
-        mBankroll += std::max(0, amount);
+        mBankroll += std::max(0.0, amount);
     }
 
     void Player::resetActiveBet() {

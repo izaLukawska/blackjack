@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 #include "hand.hpp"
 #include "player.hpp"
 #include "shoe.hpp"
@@ -24,7 +25,7 @@ namespace blackjack {
 
             void playDealerTurn();
 
-            bool resolvedInitGameState() const;
+            bool resolvedInitGameState(Player& player) const;
 
             PlayerOutcome roundOutcome() const;
 
@@ -36,7 +37,7 @@ namespace blackjack {
                 return mDealerHand;
             }
 
-            static constexpr std::string toString(PlayerOutcome playerOutcome);
+            static std::string_view toString(PlayerOutcome playerOutcome);
 
         private:
             Shoe mShoe{};

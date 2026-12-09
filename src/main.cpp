@@ -3,15 +3,16 @@
 #include <string>
 #include "config.hpp"
 #include "hand.hpp"
+#include "player.hpp"
 #include "round.hpp"
 #include "shoe.hpp"
 
-char getAction() {
+char getAction(bool isFirstAction) {
     std::string action{"\nS - Stand, H - hit"};
 
-    // if(isFirstAction) {
-    //     action += ", D - double down, R - surrender (resign), or P - split";
-    // }
+    if(isFirstAction) {
+        action += ", D - double down, R - surrender (resign), or P - split";
+    }
 
     std::cout << action << '\n';
     char decision{};
@@ -22,7 +23,7 @@ char getAction() {
 void handlePlayerTurn(blackjack::Round& round) {
     while(!round.getPlayerHand().isBust() &&
           round.getPlayerHand().getHandTotal() < blackjack::config::kBlackjackTarget) {
-        const char nextAction{getAction()};
+        const char nextAction{getAction(false)};
         if(nextAction == 's' || nextAction == 'S') {
             break;
         }
@@ -31,11 +32,17 @@ void handlePlayerTurn(blackjack::Round& round) {
 }
 
 int main() {
+    blackjack::Player player{};
+    player.startRoundBet();
     blackjack::Round round{};
 
-    if (round.resolvedInitGameState()) {
+    if (round.resolvedInitGameState(player)) {
+        player.resetActiveBet();
         return 0;
     }
+
+    char initChoice{getAction(true)};
+    round.handlePlayerInitAction(initChoice, player);
 
     handlePlayerTurn(round);
 

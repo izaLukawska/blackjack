@@ -1,4 +1,3 @@
-// player.hpp
 #pragma once
 
 #include "config.hpp"
@@ -13,13 +12,13 @@ namespace blackjack {
                 oneHundred
             };
 
-            explicit Player() = default;
+            Player() = default;
 
             bool isBroke() const {
                 return mBankroll <= 0;
             }
 
-            int getBankroll() const {
+            double getBankroll() const {
                 return mBankroll;
             }
 
@@ -31,9 +30,9 @@ namespace blackjack {
                 return mActiveBet;
             }
 
-            void increaseBankroll(int amount);
+            void increaseBankroll(double amount);
 
-            void decreaseBankroll(int amount);
+            void decreaseBankroll(double amount);
 
             void changeDefaultWager(Chips chip);
 
@@ -50,7 +49,7 @@ namespace blackjack {
             void resetDefaultWager();
 
         private:
-            int mBankroll{config::kInitBankroll};
+            double mBankroll{config::kInitBankroll};
             int mDefaultWager{config::kMinBet};
             int mActiveBet{0};
 

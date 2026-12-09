@@ -40,18 +40,21 @@ namespace blackjack {
         printTotal(false);
     }
 
-    bool Round::resolvedInitGameState() const {
+    bool Round::resolvedInitGameState(Player& player) const {
         if(mPlayerHand.isBlackjack()) {
             if(mDealerHand.isBlackjack()) {
                 std::cout << "Push (both Blackjack)\n";
             } else {
                 std::cout << "Player Blackjack (pays 1.5x)\n";
+                player.increaseBankroll(1.5 * player.getActiveBet());
+
             }
             return true;
         }
 
         if(mDealerHand.isBlackjack()) {
             std::cout << "Dealer Blackjack (dealer wins)\n";
+            player.decreaseBankroll(player.getActiveBet());
             return true;
         }
 
@@ -85,7 +88,7 @@ namespace blackjack {
         return PlayerOutcome::push;
     }
 
-    std::string Round::toString(const PlayerOutcome playerOutcome) {
+    std::string_view Round::toString(const PlayerOutcome playerOutcome) {
         switch(playerOutcome) {
             case PlayerOutcome::win:
                 return "Player won";
@@ -100,7 +103,7 @@ namespace blackjack {
         }
     }
 
-    Round::Action Round::toAction(const char c) {
+    constexpr Round::Action Round::toAction(const char c) {
         switch(c) {
             case 'h':
                 return Action::hit;
@@ -132,11 +135,11 @@ namespace blackjack {
                 break;
             case Action::surrender:
                 player.decreaseBankroll(player.getActiveBet() / 2);
+                player.resetActiveBet();
                 printTotal(true);
                 break;
             case Action::split:
-                //logic sooon
-                break;
+                throw std::runtime_error("Split is not supported yet");
         }
     }
 
