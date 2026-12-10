@@ -29,6 +29,7 @@ namespace blackjack {
 
         private:
             Suit mSuit{};
+
             Rank mRank{};
 
             std::string rankToString() const;

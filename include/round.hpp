@@ -1,9 +1,10 @@
 #pragma once
 
-#include <string>
 #include <string_view>
+#include <vector>
 #include "hand.hpp"
 #include "player.hpp"
+#include "playerHand.hpp"
 #include "shoe.hpp"
 
 namespace blackjack {
@@ -29,8 +30,8 @@ namespace blackjack {
 
             PlayerOutcome roundOutcome() const;
 
-            Hand getPlayerHand() const {
-                return mPlayerHand;
+            const std::vector<PlayerHand>& getPlayerHands() const {
+                return mPlayerHands;
             }
 
             Hand getDealerHand() const {
@@ -41,18 +42,20 @@ namespace blackjack {
 
         private:
             Shoe mShoe{};
-            Hand mPlayerHand{};
+
+            std::vector<PlayerHand> mPlayerHands{};
+
             Hand mDealerHand{};
 
             void dealInitCards();
 
-            void addCardAndPrint(bool isPlayer);
-
-            void printTotal(bool isPlayer) const;
+            void addCardAndPrint(bool isPlayer, Hand& hand);
 
             bool mHoleCardRevealed{false};
 
             void revealDealerHoleCard();
+
+            static void printTotal(bool isPlayer, const Hand& hand);
 
             static constexpr Action toAction(char c);
     };

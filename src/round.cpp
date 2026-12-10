@@ -6,15 +6,14 @@
 #include "player.hpp"
 
 namespace blackjack {
-    void Round::printTotal(const bool isPlayer) const {
-        const Hand& hand{isPlayer ? mPlayerHand : mDealerHand};
+    void Round::printTotal(const bool isPlayer, const Hand& hand) {
         Logger::info("TOTAL SCORE ({}): {}", isPlayer ? "P" : "D", hand.getHandTotal());
     }
 
-    void Round::addCardAndPrint(const bool isPlayer) {
+    void Round::addCardAndPrint(const bool isPlayer, Hand& hand) {
         const Card card{mShoe.drawCard()};
         if(isPlayer) {
-            mPlayerHand.addCard(card);
+            hand.addCard(card);
         } else {
             mDealerHand.addCard(card);
         }
@@ -150,6 +149,9 @@ namespace blackjack {
             case Action::stand:
                 break;
             case Action::doubleDown:
+                if(player.getBankroll() < player.getActiveBet() * 2) {
+                    throw std::runtime_error("Not enough funds (double down)!");
+                }
                 player.doubleActiveBet();
                 Logger::info("Doubled active bet to {}", player.getActiveBet());
                 addCardAndPrint(true);
@@ -164,6 +166,9 @@ namespace blackjack {
                 break;
             }
             case Action::split:
+                if(player.getBankroll() < player.getActiveBet() * 2) {
+                    throw std::runtime_error("Not enough fund (split)!");
+                }
                 throw std::runtime_error("Split is not supported yet");
         }
     }

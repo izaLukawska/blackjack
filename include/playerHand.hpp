@@ -24,6 +24,7 @@ namespace blackjack {
 
         private:
             bool mIsSplit{};
+
             int mBet{};
     };
 }

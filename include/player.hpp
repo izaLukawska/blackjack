@@ -50,7 +50,10 @@ namespace blackjack {
 
         private:
             double mBankroll{config::kInitBankroll};
+
             int mDefaultWager{config::kMinBet};
+
+
             int mActiveBet{0};
 
             static constexpr int toValue(Chips chip);

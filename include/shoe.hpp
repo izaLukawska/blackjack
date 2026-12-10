@@ -34,6 +34,7 @@ namespace blackjack {
 
         private:
             std::vector<Card> mShoe{};
+
             std::mt19937 mRng{};
     };
 }
