@@ -1,6 +1,7 @@
 #pragma once
 
 #include <concepts>
+#include <cstddef>
 #include <string_view>
 #include <type_traits>
 #include <vector>
@@ -46,13 +47,13 @@ namespace blackjack {
 
             void handlePlayerInitAction(char choice, Player& player);
 
-            void handlePlayerAction(char choice);
+            void handlePlayerAction(char choice, std::size_t handIdx, Player& player);
 
             void playDealerTurn();
 
             bool resolvedInitGameState(Player& player);
 
-            PlayerOutcome roundOutcome() const;
+            PlayerOutcome roundOutcome(const PlayerHand& playerHand) const;
 
             const std::vector<PlayerHand>& getPlayerHands() const {
                 return mPlayerHands;

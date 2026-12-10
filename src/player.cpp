@@ -40,14 +40,6 @@ namespace blackjack {
         }
     }
 
-    void Player::doubleActiveBet() {
-        if(mActiveBet <= 0 || mActiveBet * 2 > mBankroll) {
-            throw std::runtime_error("Insufficient bankroll to double down");
-        }
-
-        mActiveBet *= 2;
-    }
-
     void Player::decreaseBankroll(const double amount) {
         if(amount < 0) {
             throw std::runtime_error("Bankroll decrease cannot be negative");

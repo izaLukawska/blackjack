@@ -42,8 +42,6 @@ namespace blackjack {
 
             void startRoundBet();
 
-            void doubleActiveBet();
-
             void resetActiveBet();
 
             void resetDefaultWager();

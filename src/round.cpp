@@ -1,7 +1,7 @@
 #include "round.hpp"
 #include <cctype>
 #include <stdexcept>
-
+#include <cstddef>
 #include "config.hpp"
 #include "logger.hpp"
 #include "player.hpp"
@@ -72,8 +72,8 @@ namespace blackjack {
         printTotal(mDealerHand);
     }
 
-    Round::PlayerOutcome Round::roundOutcome() const {
-        if(mPlayerHands[0].isBust()) {
+    Round::PlayerOutcome Round::roundOutcome(const PlayerHand& playerHand) const {
+        if(playerHand.isBust()) {
             return PlayerOutcome::bust;
         }
 
@@ -81,7 +81,7 @@ namespace blackjack {
             return PlayerOutcome::win;
         }
 
-        const int playerTotal{mPlayerHands[0].getHandTotal()};
+        const int playerTotal{playerHand.getHandTotal()};
         const int dealerTotal{mDealerHand.getHandTotal()};
 
         if(playerTotal > dealerTotal) {
@@ -136,14 +136,18 @@ namespace blackjack {
             case Action::stand:
                 break;
             case Action::doubleDown:
-                if(player.getBankroll() < player.getActiveBet() * 2) {
+                PlayerHand& hand{mPlayerHands[0]};
+                const int doubledBet{hand.getBet() * 2};
+
+                if(player.getBankroll() < doubledBet) {
                     throw std::runtime_error("Not enough funds (double down)!");
                 }
-                player.doubleActiveBet();
-                Logger::info("Doubled active bet to {}", player.getActiveBet());
-                addCardAndPrint(mPlayerHands[0]);
-                printTotal(mPlayerHands[0]);
+                hand.setBet(doubledBet);
+                Logger::info("Doubled hand 0 bet to {}", hand.getBet());
+                addCardAndPrint(hand);
+                printTotal(hand);
                 break;
+
             case Action::surrender: {
                 const double halfBet{player.getActiveBet() / 2.0};
                 player.decreaseBankroll(halfBet);
@@ -176,18 +180,35 @@ namespace blackjack {
         }
     }
 
-    void Round::handlePlayerAction(const char choice) {
+    void Round::handlePlayerAction(const char choice, const std::size_t handIdx, Player& player) {
+        PlayerHand& hand{mPlayerHands.at(handIdx)};
+
         switch(toAction(choice)) {
             case Action::hit:
-                addCardAndPrint(mPlayerHands[0]);
-                printTotal(mPlayerHands[0]);
+                addCardAndPrint(hand);
+                printTotal(hand);
                 break;
             case Action::stand:
                 break;
-            case Action::doubleDown:
+            case Action::doubleDown: {
+                if(hand.getCards().size() != 2) {
+                    throw std::runtime_error("Double down not allowed on this hand!");
+                }
+
+                const int doubledBet{hand.getBet() * 2};
+                if(player.getBankroll() < doubledBet) {
+                    throw std::runtime_error("Not enough funds for DD");
+                }
+
+                hand.setBet(doubledBet);
+                Logger::info("Doubled hand {} bet to {}", handIdx, hand.getBet());
+                addCardAndPrint(hand);
+                printTotal(hand);
+                break;
+            }
             case Action::surrender:
             case Action::split:
-                throw std::runtime_error("Only S or H allowed!");
+                throw std::runtime_error("Only S, H, or D allowed!");
         }
     }
 }
