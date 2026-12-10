@@ -159,12 +159,11 @@ namespace blackjack {
                 }
                 int activeBet{playerHand.getBet()};
 
-                if(player.getBankroll() < activeBet) {
+                if(player.getBankroll() < activeBet * 2) {
                     throw std::runtime_error("Not enough fund (split)!");
                 }
 
                 playerHand.markAsSplit();
-                player.decreaseBankroll(activeBet);
                 const Card nextHandCard{playerHand.splitCard()};
                 PlayerHand nextHand{nextHandCard, activeBet, true};
                 mPlayerHands.push_back(std::move(nextHand));
