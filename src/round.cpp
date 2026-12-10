@@ -47,7 +47,6 @@ namespace blackjack {
 
         mHoleCardRevealed = true;
         Logger::debug("D hole card revealed");
-        printTotal(false);
     }
 
     void Round::playDealerTurn() {
