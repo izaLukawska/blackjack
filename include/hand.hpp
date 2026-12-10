@@ -7,6 +7,8 @@ namespace blackjack {
         public:
             Hand() = default;
 
+            virtual ~Hand() = default;
+
             int getHandTotal() const {
                 return cardsTotal();
             }
@@ -30,6 +32,12 @@ namespace blackjack {
             std::vector<Card> getCards() const {
                 return mCards;
             }
+
+            bool canSplit() const {
+                return mCards.size() == 2 && mCards.front().getRank() == mCards.back().getRank();
+            }
+
+            Card splitCard();
 
         private:
             std::vector<Card> mCards{};
