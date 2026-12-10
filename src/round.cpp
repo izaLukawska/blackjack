@@ -1,14 +1,14 @@
 #include "round.hpp"
-#include <format>
-#include <iostream>
+#include <cctype>
 #include <stdexcept>
 #include "config.hpp"
+#include "logger.hpp"
 #include "player.hpp"
 
 namespace blackjack {
     void Round::printTotal(const bool isPlayer) const {
         const Hand& hand{isPlayer ? mPlayerHand : mDealerHand};
-        std::cout << std::format("TOTAL SCORE ({}): {}\n", isPlayer ? "P" : "D", hand.getHandTotal());
+        Logger::info("TOTAL SCORE ({}): {}", isPlayer ? "P" : "D", hand.getHandTotal());
     }
 
     void Round::addCardAndPrint(const bool isPlayer) {
@@ -19,10 +19,11 @@ namespace blackjack {
             mDealerHand.addCard(card);
         }
 
-        std::cout << std::format("{} card added: {}\n", isPlayer ? "P" : "D", card.toString());
+        Logger::debug("{} card added: {}", isPlayer ? "P" : "D", card.toString());
     }
 
     void Round::dealInitCards() {
+        Logger::debug("Dealing initial cards");
         for(int i{0}; i < 2; ++i) {
             addCardAndPrint(true);
             addCardAndPrint(false);
@@ -33,6 +34,7 @@ namespace blackjack {
     }
 
     void Round::playDealerTurn() {
+        Logger::debug("Dealer turn in progress");
         while(mDealerHand.getHandTotal() < config::kDealerStandValue) {
             addCardAndPrint(false);
         }
@@ -43,17 +45,16 @@ namespace blackjack {
     bool Round::resolvedInitGameState(Player& player) const {
         if(mPlayerHand.isBlackjack()) {
             if(mDealerHand.isBlackjack()) {
-                std::cout << "Push (both Blackjack)\n";
+                Logger::info("Push (both Blackjack)");
             } else {
-                std::cout << "Player Blackjack (pays 1.5x)\n";
+                Logger::info("Player Blackjack (pays 1.5x)");
                 player.increaseBankroll(1.5 * player.getActiveBet());
-
             }
             return true;
         }
 
         if(mDealerHand.isBlackjack()) {
-            std::cout << "Dealer Blackjack (dealer wins)\n";
+            Logger::info("Dealer Blackjack (dealer wins)");
             player.decreaseBankroll(player.getActiveBet());
             return true;
         }
@@ -104,7 +105,8 @@ namespace blackjack {
     }
 
     constexpr Round::Action Round::toAction(const char c) {
-        switch(c) {
+        const char lower{static_cast<char>(std::tolower(static_cast<unsigned char>(c)))};
+        switch(lower) {
             case 'h':
                 return Action::hit;
             case 's':
@@ -130,14 +132,18 @@ namespace blackjack {
                 break;
             case Action::doubleDown:
                 player.doubleActiveBet();
+                Logger::info("Doubled active bet to {}", player.getActiveBet());
                 addCardAndPrint(true);
                 printTotal(true);
                 break;
-            case Action::surrender:
-                player.decreaseBankroll(player.getActiveBet() / 2);
+            case Action::surrender: {
+                const double halfBet{player.getActiveBet() / 2.0};
+                player.decreaseBankroll(halfBet);
+                Logger::info("Surrendered; lost {} (half bet)", halfBet);
                 player.resetActiveBet();
                 printTotal(true);
                 break;
+            }
             case Action::split:
                 throw std::runtime_error("Split is not supported yet");
         }
