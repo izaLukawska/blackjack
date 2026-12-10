@@ -25,7 +25,7 @@ namespace blackjack {
 
             void playDealerTurn();
 
-            bool resolvedInitGameState(Player& player) const;
+            bool resolvedInitGameState(Player& player);
 
             PlayerOutcome roundOutcome() const;
 
@@ -49,6 +49,10 @@ namespace blackjack {
             void addCardAndPrint(bool isPlayer);
 
             void printTotal(bool isPlayer) const;
+
+            bool mHoleCardRevealed{false};
+
+            void revealDealerHoleCard();
 
             static constexpr Action toAction(char c);
     };

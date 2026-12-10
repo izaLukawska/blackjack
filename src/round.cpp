@@ -26,15 +26,34 @@ namespace blackjack {
         Logger::debug("Dealing initial cards");
         for(int i{0}; i < 2; ++i) {
             addCardAndPrint(true);
-            addCardAndPrint(false);
+            const Card dealerCard{mShoe.drawCard()};
+            mDealerHand.addCard(dealerCard);
+
+            if(i == 0) {
+                Logger::debug("D upcard added: {}", dealerCard.toString());
+            } else {
+                Logger::debug("D hole card dealt (hidden)");
+            }
         }
 
         printTotal(true);
+        Logger::info("TOTAL SCORE (D visible): {}", mDealerHand.getCards().front().getValue());
+    }
+
+    void Round::revealDealerHoleCard() {
+        if(mHoleCardRevealed) {
+            return;
+        }
+
+        mHoleCardRevealed = true;
+        Logger::debug("D hole card revealed");
         printTotal(false);
     }
 
     void Round::playDealerTurn() {
+        revealDealerHoleCard();
         Logger::debug("Dealer turn in progress");
+
         while(mDealerHand.getHandTotal() < config::kDealerStandValue) {
             addCardAndPrint(false);
         }
@@ -42,8 +61,9 @@ namespace blackjack {
         printTotal(false);
     }
 
-    bool Round::resolvedInitGameState(Player& player) const {
+    bool Round::resolvedInitGameState(Player& player) {
         if(mPlayerHand.isBlackjack()) {
+            revealDealerHoleCard();
             if(mDealerHand.isBlackjack()) {
                 Logger::info("Push (both Blackjack)");
             } else {

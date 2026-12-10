@@ -27,6 +27,10 @@ namespace blackjack {
                 return cardsTotal() > 21;
             }
 
+            std::vector<Card> getCards() const {
+                return mCards;
+            }
+
         private:
             std::vector<Card> mCards{};
 
