@@ -172,6 +172,7 @@ namespace blackjack {
                 addCardAndPrint(mPlayerHands[1]);
                 printTotal(mPlayerHands[0]);
                 printTotal(mPlayerHands[1]);
+                break;
         }
     }
 
