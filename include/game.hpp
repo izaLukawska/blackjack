@@ -17,10 +17,16 @@ namespace blackjack {
 
             void playRound();
 
-            static void handlePlayerTurn(Round& round);
+            static void handlePlayerTurn(Round& round, std::size_t handIdx, Player& player);
 
-            void handlePlayerOutcome(Round::PlayerOutcome outcome);
+            void handlePlayerOutcome(Round::PlayerOutcome outcome, int handBet);
 
             static char getAction(bool isFirstAction);
+
+            void settleRoundHands(const Round& round);
+
+            static bool anyHandAlive(const Round& round);
+
+            void playPlayerTurns(Round& round, char initChoice);
     };
 }

@@ -20,34 +20,75 @@ namespace blackjack {
         return decision;
     }
 
-    void Game::handlePlayerTurn(Round& round) {
-        while(!round.getPlayerHands()[0].isBust() && round.getPlayerHands()[0].getHandTotal() < config::kBlackjackTarget) {
-            const char nextAction{getAction(false)};
-            if(nextAction == 's' || nextAction == 'S') {
-                Logger::info("Player stands at {}", round.getPlayerHands()[0].getHandTotal());
+    void Game::handlePlayerTurn(Round& round, const std::size_t handIdx, Player& player) {
+        while(true) {
+            const PlayerHand& hand{round.getPlayerHands().at(handIdx)};
+            if(hand.isBust() || hand.getHandTotal() >= config::kBlackjackTarget) {
                 break;
             }
 
-            round.handlePlayerAction(nextAction);
+            const char nextAction{getAction(false)};
+            if(nextAction == 's' || nextAction == 'S') {
+                Logger::info("Hand {} stands at {}", handIdx, hand.getHandTotal());
+                break;
+            }
+
+            round.handlePlayerAction(nextAction, handIdx, player);
+
+            if(nextAction == 'd' || nextAction == 'D') {
+                Logger::info("Hand {} doubled down; turn complete", handIdx);
+                break;
+            }
         }
     }
 
-    void Game::handlePlayerOutcome(const Round::PlayerOutcome outcome) {
+    void Game::handlePlayerOutcome(const Round::PlayerOutcome outcome, const int handBet) {
         Logger::info("Outcome: {}", Round::toString(outcome));
 
         switch(outcome) {
             case Round::PlayerOutcome::win:
-                mPlayer.increaseBankroll(mPlayer.getActiveBet());
-                Logger::info("Bankroll increased by {}; new bankroll: {}", mPlayer.getActiveBet(), mPlayer.getBankroll());
+                mPlayer.increaseBankroll(handBet);
+                Logger::info("Bankroll increased by {}; new bankroll: {}", handBet, mPlayer.getBankroll());
                 break;
             case Round::PlayerOutcome::loss:
             case Round::PlayerOutcome::bust:
-                mPlayer.decreaseBankroll(mPlayer.getActiveBet());
-                Logger::info("Bankroll decreased by {}; new bankroll: {}", mPlayer.getActiveBet(), mPlayer.getBankroll());
+                mPlayer.decreaseBankroll(handBet);
+                Logger::info("Bankroll decreased by {}; new bankroll: {}", handBet, mPlayer.getBankroll());
                 break;
             case Round::PlayerOutcome::push:
                 Logger::info("Push; bankroll remains: {}", mPlayer.getBankroll());
                 break;
+        }
+    }
+
+    void Game::playPlayerTurns(Round& round, const char initChoice) {
+        if(initChoice == 'h' || initChoice == 'H') {
+            handlePlayerTurn(round, 0, mPlayer);
+            return;
+        }
+
+        if(initChoice == 'p' || initChoice == 'P') {
+            const std::size_t handCount{round.getPlayerHands().size()};
+            for(std::size_t i{0}; i < handCount; ++i) {
+                Logger::info("Playing split hand {}", i);
+                handlePlayerTurn(round, i, mPlayer);
+            }
+        }
+    }
+
+    bool Game::anyHandAlive(const Round& round) {
+        for(const PlayerHand& hand : round.getPlayerHands()) {
+            if(!hand.isBust()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void Game::settleRoundHands(const Round& round) {
+        for(const PlayerHand& hand : round.getPlayerHands()) {
+            const Round::PlayerOutcome outcome{round.roundOutcome(hand)};
+            handlePlayerOutcome(outcome, hand.getBet());
         }
     }
 
@@ -72,19 +113,16 @@ namespace blackjack {
             return;
         }
 
-        if(initChoice == 'h' || initChoice == 'H') {
-            handlePlayerTurn(round);
-        }
+        playPlayerTurns(round, initChoice);
 
-        if(!round.getPlayerHands()[0].isBust()) {
+        if(anyHandAlive(round)) {
             Logger::debug("Dealer turn starting");
             round.playDealerTurn();
         } else {
-            Logger::debug("Player busted; skipping dealer turn");
+            Logger::debug("All player hands busted; skipping dealer turn");
         }
 
-        const Round::PlayerOutcome outcome{round.roundOutcome()};
-        handlePlayerOutcome(outcome);
+        settleRoundHands(round);
         mPlayer.resetActiveBet();
         Logger::debug("Active bet reset");
     }
