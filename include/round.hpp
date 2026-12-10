@@ -1,15 +1,39 @@
 #pragma once
 
+#include <concepts>
 #include <string_view>
+#include <type_traits>
 #include <vector>
 #include "hand.hpp"
+#include "logger.hpp"
 #include "player.hpp"
 #include "playerHand.hpp"
 #include "shoe.hpp"
 
 namespace blackjack {
+    template<typename T>
+    concept HandLike = std::same_as<std::decay_t<T>, Hand> || std::derived_from<std::decay_t<T>, Hand>;
+
     class Round {
         public:
+            template<HandLike T>
+            void printTotal(const T& hand) {
+                constexpr std::string_view tag{
+                    std::same_as<std::decay_t<T>, PlayerHand> ? "P" : "D"
+                };
+                Logger::info("TOTAL SCORE ({}): {}", tag, hand.getHandTotal());
+            }
+
+            template<HandLike T>
+            void addCardAndPrint(T& hand) {
+                constexpr std::string_view tag{
+                    std::same_as<std::decay_t<T>, PlayerHand> ? "P" : "D"
+                };
+                const Card card{mShoe.drawCard()};
+                hand.addCard(card);
+                Logger::debug("{} card added: {}", tag, card.toString());
+            }
+
             enum class Action {
                 stand, hit, doubleDown, surrender, split
             };
@@ -18,7 +42,7 @@ namespace blackjack {
                 win, loss, bust, push
             };
 
-            Round();
+            explicit Round(int initialBet);
 
             void handlePlayerInitAction(char choice, Player& player);
 
@@ -49,13 +73,9 @@ namespace blackjack {
 
             void dealInitCards();
 
-            void addCardAndPrint(bool isPlayer, Hand& hand);
-
             bool mHoleCardRevealed{false};
 
             void revealDealerHoleCard();
-
-            static void printTotal(bool isPlayer, const Hand& hand);
 
             static constexpr Action toAction(char c);
     };

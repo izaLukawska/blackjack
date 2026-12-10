@@ -1,30 +1,22 @@
 #include "round.hpp"
 #include <cctype>
 #include <stdexcept>
+
 #include "config.hpp"
 #include "logger.hpp"
 #include "player.hpp"
 
 namespace blackjack {
-    void Round::printTotal(const bool isPlayer, const Hand& hand) {
-        Logger::info("TOTAL SCORE ({}): {}", isPlayer ? "P" : "D", hand.getHandTotal());
-    }
-
-    void Round::addCardAndPrint(const bool isPlayer, Hand& hand) {
-        const Card card{mShoe.drawCard()};
-        if(isPlayer) {
-            hand.addCard(card);
-        } else {
-            mDealerHand.addCard(card);
-        }
-
-        Logger::debug("{} card added: {}", isPlayer ? "P" : "D", card.toString());
+    Round::Round(const int initialBet) {
+        mPlayerHands.emplace_back();
+        mPlayerHands[0].setBet(initialBet);
+        dealInitCards();
     }
 
     void Round::dealInitCards() {
         Logger::debug("Dealing initial cards");
         for(int i{0}; i < 2; ++i) {
-            addCardAndPrint(true);
+            addCardAndPrint(mPlayerHands[0]);
             const Card dealerCard{mShoe.drawCard()};
             mDealerHand.addCard(dealerCard);
 
@@ -35,32 +27,12 @@ namespace blackjack {
             }
         }
 
-        printTotal(true);
+        printTotal(mPlayerHands[0]);
         Logger::info("TOTAL SCORE (D visible): {}", mDealerHand.getCards().front().getValue());
     }
 
-    void Round::revealDealerHoleCard() {
-        if(mHoleCardRevealed) {
-            return;
-        }
-
-        mHoleCardRevealed = true;
-        Logger::debug("D hole card revealed");
-    }
-
-    void Round::playDealerTurn() {
-        revealDealerHoleCard();
-        Logger::debug("Dealer turn in progress");
-
-        while(mDealerHand.getHandTotal() < config::kDealerStandValue) {
-            addCardAndPrint(false);
-        }
-
-        printTotal(false);
-    }
-
     bool Round::resolvedInitGameState(Player& player) {
-        if(mPlayerHand.isBlackjack()) {
+        if(mPlayerHands[0].isBlackjack()) {
             revealDealerHoleCard();
             if(mDealerHand.isBlackjack()) {
                 Logger::info("Push (both Blackjack)");
@@ -80,12 +52,28 @@ namespace blackjack {
         return false;
     }
 
-    Round::Round() {
-        dealInitCards();
+    void Round::revealDealerHoleCard() {
+        if(mHoleCardRevealed) {
+            return;
+        }
+
+        mHoleCardRevealed = true;
+        Logger::debug("D hole card revealed");
+    }
+
+    void Round::playDealerTurn() {
+        revealDealerHoleCard();
+        Logger::debug("Dealer turn in progress");
+
+        while(mDealerHand.getHandTotal() < config::kDealerStandValue) {
+            addCardAndPrint(mDealerHand);
+        }
+
+        printTotal(mDealerHand);
     }
 
     Round::PlayerOutcome Round::roundOutcome() const {
-        if(mPlayerHand.isBust()) {
+        if(mPlayerHands[0].isBust()) {
             return PlayerOutcome::bust;
         }
 
@@ -93,7 +81,7 @@ namespace blackjack {
             return PlayerOutcome::win;
         }
 
-        const int playerTotal{mPlayerHand.getHandTotal()};
+        const int playerTotal{mPlayerHands[0].getHandTotal()};
         const int dealerTotal{mDealerHand.getHandTotal()};
 
         if(playerTotal > dealerTotal) {
@@ -123,8 +111,7 @@ namespace blackjack {
     }
 
     constexpr Round::Action Round::toAction(const char c) {
-        const char lower{static_cast<char>(std::tolower(static_cast<unsigned char>(c)))};
-        switch(lower) {
+        switch(static_cast<char>(std::tolower(static_cast<unsigned char>(c)))) {
             case 'h':
                 return Action::hit;
             case 's':
@@ -143,8 +130,8 @@ namespace blackjack {
     void Round::handlePlayerInitAction(const char choice, Player& player) {
         switch(toAction(choice)) {
             case Action::hit:
-                addCardAndPrint(true);
-                printTotal(true);
+                addCardAndPrint(mPlayerHands[0]);
+                printTotal(mPlayerHands[0]);
                 break;
             case Action::stand:
                 break;
@@ -154,30 +141,46 @@ namespace blackjack {
                 }
                 player.doubleActiveBet();
                 Logger::info("Doubled active bet to {}", player.getActiveBet());
-                addCardAndPrint(true);
-                printTotal(true);
+                addCardAndPrint(mPlayerHands[0]);
+                printTotal(mPlayerHands[0]);
                 break;
             case Action::surrender: {
                 const double halfBet{player.getActiveBet() / 2.0};
                 player.decreaseBankroll(halfBet);
                 Logger::info("Surrendered; lost {} (half bet)", halfBet);
                 player.resetActiveBet();
-                printTotal(true);
+                printTotal(mPlayerHands[0]);
                 break;
             }
             case Action::split:
-                if(player.getBankroll() < player.getActiveBet() * 2) {
+                PlayerHand& playerHand{mPlayerHands[0]};
+                if(!playerHand.canSplit()) {
+                    throw std::runtime_error("Cannot split this hand!");
+                }
+                int activeBet{playerHand.getBet()};
+
+                if(player.getBankroll() < activeBet) {
                     throw std::runtime_error("Not enough fund (split)!");
                 }
-                throw std::runtime_error("Split is not supported yet");
+
+                playerHand.markAsSplit();
+                player.decreaseBankroll(activeBet);
+                const Card nextHandCard{playerHand.splitCard()};
+                PlayerHand nextHand{nextHandCard, activeBet, true};
+                mPlayerHands.push_back(std::move(nextHand));
+
+                addCardAndPrint(mPlayerHands[0]);
+                addCardAndPrint(mPlayerHands[1]);
+                printTotal(mPlayerHands[0]);
+                printTotal(mPlayerHands[1]);
         }
     }
 
     void Round::handlePlayerAction(const char choice) {
         switch(toAction(choice)) {
             case Action::hit:
-                addCardAndPrint(true);
-                printTotal(true);
+                addCardAndPrint(mPlayerHands[0]);
+                printTotal(mPlayerHands[0]);
                 break;
             case Action::stand:
                 break;

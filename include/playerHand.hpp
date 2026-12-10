@@ -6,7 +6,13 @@ namespace blackjack {
         public:
             PlayerHand() = default;
 
-            void setIsSplit() {
+            PlayerHand(const Card initialCard, const int bet, const bool isSplit = false) :
+                mIsSplit{isSplit},
+                mBet{bet} {
+                addCard(initialCard);
+            }
+
+            void markAsSplit() {
                 mIsSplit = true;
             }
 
@@ -18,7 +24,7 @@ namespace blackjack {
                 return mBet;
             }
 
-            void setBet(int bet) {
+            void setBet(const int bet) {
                 mBet = bet;
             }
 

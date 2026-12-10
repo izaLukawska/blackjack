@@ -21,10 +21,10 @@ namespace blackjack {
     }
 
     void Game::handlePlayerTurn(Round& round) {
-        while(!round.getPlayerHand().isBust() && round.getPlayerHand().getHandTotal() < config::kBlackjackTarget) {
+        while(!round.getPlayerHands()[0].isBust() && round.getPlayerHands()[0].getHandTotal() < config::kBlackjackTarget) {
             const char nextAction{getAction(false)};
             if(nextAction == 's' || nextAction == 'S') {
-                Logger::info("Player stands at {}", round.getPlayerHand().getHandTotal());
+                Logger::info("Player stands at {}", round.getPlayerHands()[0].getHandTotal());
                 break;
             }
 
@@ -56,7 +56,7 @@ namespace blackjack {
         mPlayer.startRoundBet();
         Logger::info("Active bet locked at: {}", mPlayer.getActiveBet());
 
-        Round round{};
+        Round round{mPlayer.getActiveBet()};
 
         if(round.resolvedInitGameState(mPlayer)) {
             mPlayer.resetActiveBet();
@@ -76,7 +76,7 @@ namespace blackjack {
             handlePlayerTurn(round);
         }
 
-        if(!round.getPlayerHand().isBust()) {
+        if(!round.getPlayerHands()[0].isBust()) {
             Logger::debug("Dealer turn starting");
             round.playDealerTurn();
         } else {
