@@ -172,7 +172,7 @@ namespace blackjack {
                 break;
             }
             case Action::surrender:
-                throw std::runtime_error("Surrender is not allowed after initial action!")
+                throw std::runtime_error("Surrender is not allowed after initial action!");
             case Action::split:
                 handleSplitAction(handIdx, player);
                 break;
