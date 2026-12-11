@@ -82,6 +82,7 @@ namespace blackjack {
                 return true;
             }
         }
+
         return false;
     }
 

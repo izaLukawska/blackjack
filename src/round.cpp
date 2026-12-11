@@ -211,4 +211,14 @@ namespace blackjack {
                 throw std::runtime_error("Only S, H, or D allowed!");
         }
     }
+
+    int Round::totalActiveBetSum() const {
+        int sum{};
+
+        for(const PlayerHand& playerHand : mPlayerHands) {
+            sum += playerHand.getBet();
+        }
+
+        return sum;
+    }
 }

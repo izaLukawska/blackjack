@@ -55,6 +55,8 @@ namespace blackjack {
 
             PlayerOutcome roundOutcome(const PlayerHand& playerHand) const;
 
+            int totalActiveBetSum() const;
+
             const std::vector<PlayerHand>& getPlayerHands() const {
                 return mPlayerHands;
             }
