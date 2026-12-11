@@ -48,8 +48,8 @@ namespace blackjack {
                 break;
             }
 
-            const bool canDouble{hand.getCards().size() == 2};
-            const bool canSplit{hand.canSplit()};
+            const bool canDouble{hand.getCards().size() == 2 && player.getBankroll() >= hand.getBet() * 2};
+            const bool canSplit{hand.canSplit() && player.getBankroll() >= hand.getBet() * 2};
             const char nextAction{getAction(false, canDouble, canSplit)};
 
             if (nextAction == 's' || nextAction == 'S') {
@@ -129,8 +129,9 @@ namespace blackjack {
             return;
         }
 
-        const PlayerHand& initHand{round.getPlayerHands().at(0)};
-        const char initChoice{getAction(true, initHand.getCards().size() == 2, initHand.canSplit())};
+        const bool canInitDouble{round.getPlayerHands().at(0).getCards().size() == 2};
+        const bool canInitSplit{round.getPlayerHands().at(0).canSplit()};
+        const char initChoice{getAction(true, canInitDouble, canInitSplit)};
         round.handlePlayerInitAction(initChoice, mPlayer);
 
         if(initChoice == 'r' || initChoice == 'R') {
