@@ -47,7 +47,7 @@ namespace blackjack {
 
             void handlePlayerInitAction(char choice, Player& player);
 
-            void handlePlayerAction(char choice, std::size_t handIdx, Player& player);
+            void handlePlayerAction(char choice, std::size_t handIdx, const Player& player);
 
             void playDealerTurn();
 
@@ -79,6 +79,10 @@ namespace blackjack {
             bool mHoleCardRevealed{false};
 
             void revealDealerHoleCard();
+
+            void handleDoubleDownAction(PlayerHand& hand, const Player& player);
+
+            void handleSplitAction(std::size_t handIdx, const Player& player);
 
             static constexpr Action toAction(char c);
     };
