@@ -21,7 +21,7 @@ namespace blackjack {
 
             void handlePlayerOutcome(Round::PlayerOutcome outcome, int handBet);
 
-            static char getAction(bool isFirstAction);
+            static char getAction(bool isFirstAction, bool canDouble, bool canSplit);
 
             void settleRoundHands(const Round& round);
 

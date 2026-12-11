@@ -1,21 +1,42 @@
-#include "game.hpp"
-
 #include <iostream>
+#include <limits>
 #include <string>
 #include "config.hpp"
+#include "game.hpp"
 #include "logger.hpp"
 
 namespace blackjack {
-    char Game::getAction(const bool isFirstAction) {
+    bool readCharChoice(char& out) {
+        if (!(std::cin >> out)) {
+            if (std::cin.eof()) {
+                return false;
+            }
+            std::cin.clear();
+        }
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        return true;
+    }
+
+    char Game::getAction(const bool isFirstAction, const bool canDouble, const bool canSplit) {
         std::string action{"\nS - Stand, H - hit"};
 
-        if(isFirstAction) {
-            action += ", D - double down, R - surrender (resign), or P - split";
+        if (canDouble) {
+            action += ", D - double down";
+        }
+        if (canSplit) {
+            action += ", P - split";
+        }
+        if (isFirstAction) {
+            action += ", R - surrender (resign)";
         }
 
         std::cout << action << '\n';
         char decision{};
-        std::cin >> decision;
+
+        if (!readCharChoice(decision)) {
+            return 's';
+        }
+
         Logger::debug("Player selected action '{}'", decision);
         return decision;
     }
@@ -27,8 +48,11 @@ namespace blackjack {
                 break;
             }
 
-            const char nextAction{getAction(false)};
-            if(nextAction == 's' || nextAction == 'S') {
+            const bool canDouble{hand.getCards().size() == 2};
+            const bool canSplit{hand.canSplit()};
+            const char nextAction{getAction(false, canDouble, canSplit)};
+
+            if (nextAction == 's' || nextAction == 'S') {
                 Logger::info("Hand {} stands at {}", handIdx, hand.getHandTotal());
                 break;
             }
@@ -68,8 +92,7 @@ namespace blackjack {
         }
 
         if(initChoice == 'p' || initChoice == 'P') {
-            const std::size_t handCount{round.getPlayerHands().size()};
-            for(std::size_t i{0}; i < handCount; ++i) {
+            for (std::size_t i{0}; i < round.getPlayerHands().size(); ++i) {
                 Logger::info("Playing split hand {}", i);
                 handlePlayerTurn(round, i, mPlayer);
             }
@@ -106,7 +129,8 @@ namespace blackjack {
             return;
         }
 
-        const char initChoice{getAction(true)};
+        const PlayerHand& initHand{round.getPlayerHands().at(0)};
+        const char initChoice{getAction(true, initHand.getCards().size() == 2, initHand.canSplit())};
         round.handlePlayerInitAction(initChoice, mPlayer);
 
         if(initChoice == 'r' || initChoice == 'R') {
@@ -134,7 +158,11 @@ namespace blackjack {
         while(mPlayer.getBankroll() >= config::kMinBet && !mPlayer.isBroke()) {
             std::cout << "\n=== PRESS: P -> play, Q -> quit ===\n";
             char choice{};
-            std::cin >> choice;
+            if (!readCharChoice(choice)) {
+                Logger::info("Input closed; exiting game loop.");
+                break;
+            }
+
             if(choice == 'q' || choice == 'Q') {
                 Logger::info("Player quit game. Final bankroll: {}", mPlayer.getBankroll());
                 break;
