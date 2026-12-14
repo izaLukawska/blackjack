@@ -12,6 +12,12 @@ namespace {
         }
         return result;
     }
+
+    void emptyDeck(Deck& deck) {
+        while (deck.cardsInDeck() > 0) {
+            deck.drawCard();
+        }
+    }
 }  // namespace
 
 class TestDeck : public QObject {
@@ -63,6 +69,15 @@ class TestDeck : public QObject {
         std::ranges::sort(sortedBefore);
         std::ranges::sort(sortedAfter);
         QVERIFY(sortedAfter == sortedBefore);
+    }
+
+    void should_throwException_whenDrawCard_andEmptyDeck() {
+        // given
+        Deck deck{};
+        emptyDeck(deck);
+
+        // when && then
+        QVERIFY_THROWS_EXCEPTION(std::out_of_range, deck.drawCard());
     }
 };
 
