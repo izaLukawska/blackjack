@@ -27,3 +27,4 @@ out/
 .DS_Store
 *.swp*.user
 CMakeLists.txt.user
+build-cov/
