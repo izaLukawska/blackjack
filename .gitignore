@@ -25,4 +25,4 @@ out/
 
 # OS & editor clutter
 .DS_Store
-*.swp
+*.swp*.user
