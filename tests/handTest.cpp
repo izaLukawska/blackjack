@@ -5,7 +5,6 @@
 #include "hand.hpp"
 
 using namespace blackjack;
-
 using Suit = blackjack::Card::Suit;
 using Rank = blackjack::Card::Rank;
 
@@ -72,7 +71,7 @@ class TestHand : public QObject {
         bool result{hand.isBlackjack()};
 
         // then
-        QCOMPARE(result, true);
+        QVERIFY(result);
     }
 
     void should_returnTrue_whenHandBust() {
@@ -87,7 +86,7 @@ class TestHand : public QObject {
         bool result{hand.isBust()};
 
         // then
-        QCOMPARE(result, true);
+        QVERIFY(result);
     }
 
     void should_returnTrue_whenCanSplit_andSameRankCards() {
@@ -101,7 +100,7 @@ class TestHand : public QObject {
         bool result{hand.canSplit()};
 
         // then
-        QCOMPARE(result, true);
+        QVERIFY(result);
     }
 
     void should_returnBackCard_when_slitHand_success() {
