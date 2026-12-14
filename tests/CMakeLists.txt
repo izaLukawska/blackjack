@@ -1,10 +1,12 @@
 set(BLACKJACK_TESTS
     cardTest
     deckTest
+    handTest
 )
 
 foreach(test_name IN LISTS BLACKJACK_TESTS)
-    qt_add_executable(${test_name}
+
+qt_add_executable(${test_name}
         ${test_name}.cpp
     )
 

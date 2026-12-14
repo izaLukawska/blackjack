@@ -1,4 +1,8 @@
 #include <QTest>
+#include <cstddef>
+#include <stdexcept>
+#include <string>
+#include <vector>
 #include "deck.hpp"
 
 using namespace blackjack;
@@ -48,7 +52,7 @@ class TestDeck : public QObject {
         // then
         QCOMPARE(actualCard.getRank(), expectedCard.getRank());
         QCOMPARE(actualCard.getSuit(), expectedCard.getSuit());
-        QCOMPARE(deck.cardsInDeck(), 51);
+        QCOMPARE(deck.cardsInDeck(), std::size_t{51});
     }
 
     void should_changeCardsOrder_whenShuffle() {
