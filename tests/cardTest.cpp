@@ -60,13 +60,11 @@ class TestCard : public QObject {
         QTest::addColumn<Rank>("rank");
         QTest::addColumn<std::string>("expected");
 
-        // All suits (hearts already covered, plus diamonds, clubs, spades)
         QTest::newRow("ten_of_hearts") << Suit::hearts << Rank::ten << std::string{"10H"};
         QTest::newRow("ten_of_diamonds") << Suit::diamonds << Rank::ten << std::string{"10D"};
         QTest::newRow("ten_of_clubs") << Suit::clubs << Rank::ten << std::string{"10C"};
         QTest::newRow("ten_of_spades") << Suit::spades << Rank::ten << std::string{"10S"};
 
-        // All remaining ranks
         QTest::newRow("two_of_clubs") << Suit::clubs << Rank::two << std::string{"2C"};
         QTest::newRow("three_of_clubs") << Suit::clubs << Rank::three << std::string{"3C"};
         QTest::newRow("four_of_clubs") << Suit::clubs << Rank::four << std::string{"4C"};

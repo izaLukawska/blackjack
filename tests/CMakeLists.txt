@@ -1,11 +1,18 @@
-qt_add_executable(cardTest
-    cardTest.cpp
+set(BLACKJACK_TESTS
+    cardTest
+    deckTest
 )
 
-target_link_libraries(cardTest
-    PRIVATE
-        blackjack_lib
-        Qt6::Test
-)
+foreach(test_name IN LISTS BLACKJACK_TESTS)
+    qt_add_executable(${test_name}
+        ${test_name}.cpp
+    )
 
-add_test(NAME cardTest COMMAND cardTest)
+    target_link_libraries(${test_name}
+        PRIVATE
+            blackjack_lib
+            Qt6::Test
+    )
+
+    add_test(NAME ${test_name} COMMAND ${test_name})
+endforeach()
