@@ -15,7 +15,7 @@ class TestPlayerHand : public QObject {
 
    private slots:
 
-    void shold_returnDefaultPlayerHand() {
+    void should_returnDefaultPlayerHand() {
         // given
         Card card{Suit::spades, Rank::two};
         int bet{10};
