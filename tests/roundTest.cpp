@@ -39,6 +39,15 @@ namespace {
             return ScriptedShoe{std::move(cards)};
         }
 
+        static ScriptedShoe playerSameRank() {
+            return make(
+                {Suit::spades, Rank::king},
+                {Suit::hearts, Rank::nine},
+                {Suit::spades, Rank::king},
+                {Suit::diamonds, Rank::seven},
+                {Card{Suit::clubs, Rank::four}, Card{Suit::diamonds, Rank::five}});
+        }
+
         static ScriptedShoe playerBlackjack() {
             return make(
                 {Suit::spades, Rank::ace},
@@ -410,6 +419,47 @@ class TestRound : public QObject {
         QCOMPARE(actual, expected);
     }
 
+    void should_splitHand_whenHandleSplitAction_success() {
+        // given
+        Player player{makePlayerWithActiveBet()};
+        const int activeBet{player.getActiveBet()};
+        ScriptedShoe shoe{TestShoes::playerSameRank()};
+        Round round{activeBet, shoe};
+
+        // when
+        round.handlePlayerAction('p', 0, player);
+
+        // then
+        QCOMPARE(round.getPlayerHands().size(), std::size_t{2});
+        QVERIFY(round.getPlayerHands().at(0).getIsSplit());
+        QCOMPARE(round.getPlayerHands().at(0).getBet(), activeBet);
+        QCOMPARE(round.getPlayerHands().at(1).getBet(), activeBet);
+        QCOMPARE(round.totalActiveBetSum(), activeBet * 2);
+    }
+
+    void should_throw_whenHandleSplitInsufficentFunds() {
+        // given
+        Player player{makePlayerWithActiveBet()};
+        player.decreaseBankroll(901);
+        ScriptedShoe shoe{TestShoes::playerSameRank()};
+        Round round{player.getActiveBet(), shoe};
+
+        // when && then
+        QVERIFY(round.getPlayerHands().at(0).canSplit());
+        QVERIFY_THROWS_EXCEPTION(std::runtime_error, round.handlePlayerAction('p', 0, player));
+    }
+
+    void should_throw_whenHandleSplitActionAndRankMismatch() {
+        // given
+        Player player{};
+        ScriptedShoe shoe{TestShoes::neitherBlackjack()};
+        Round round{player.getActiveBet(), shoe};
+
+        // when && then
+        QVERIFY(!round.getPlayerHands().at(0).canSplit());
+        QVERIFY_THROWS_EXCEPTION(std::runtime_error, round.handlePlayerAction('p', 0, player));
+    }
+
     void should_throw_whenHandleSurrenderAction() {
         // given
         Player player{};
@@ -417,6 +467,7 @@ class TestRound : public QObject {
         Round round{player.getActiveBet(), shoe};
 
         // when && then
+        QVERIFY(!round.getPlayerHands().at(0).canSplit());
         QVERIFY_THROWS_EXCEPTION(std::runtime_error, round.handlePlayerAction('r', 0, player));
     }
 };
