@@ -119,7 +119,7 @@ class TestHand : public QObject {
         QCOMPARE(result.toString(), card2.toString());
     }
 
-    void should_throwException_whenSplitHand_withDifferentRanks() {
+    void should_throw_whenSplitHand_withDifferentRanks() {
         // given
         Hand hand{};
         Card card1{Suit::clubs, Rank::ace};

@@ -76,7 +76,7 @@ class TestDeck : public QObject {
         QVERIFY(sortedAfter == sortedBefore);
     }
 
-    void should_throwException_whenDrawCard_andEmptyDeck() {
+    void should_throw_whenDrawCard_andEmptyDeck() {
         // given
         Deck deck{};
         emptyDeck(deck);

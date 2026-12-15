@@ -4,6 +4,7 @@ set(BLACKJACK_TESTS
     handTest
     shoeTest
     playerHandTest
+    playerTest
 )
 
 foreach(test_name IN LISTS BLACKJACK_TESTS)

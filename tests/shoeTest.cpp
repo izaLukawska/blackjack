@@ -67,7 +67,7 @@ class TestShoe : public QObject {
         QVERIFY(result);
     }
 
-    void should_throwException_whenDrawFromEmptyShoe() {
+    void should_throw_whenDrawFromEmptyShoe() {
         // given
         Shoe shoe{};
         emptyShoe(shoe);
