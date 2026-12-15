@@ -12,9 +12,11 @@ namespace blackjack {
         public:
             Shoe();
 
+            virtual ~Shoe() = default;
+
             void refill();
 
-            Card drawCard();
+            virtual Card drawCard();
 
             void shuffle() {
                 std::ranges::shuffle(mShoe, mRng);

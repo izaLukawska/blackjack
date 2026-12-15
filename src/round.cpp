@@ -7,11 +7,16 @@
 #include "player.hpp"
 
 namespace blackjack {
-    Round::Round(const int initialBet) {
+
+    void Round::initRound(const int initialBet) {
         mPlayerHands.emplace_back();
         mPlayerHands[0].setBet(initialBet);
         dealInitCards();
     }
+
+    Round::Round(const int initialBet) : mShoe(mDefaultShoe) { initRound(initialBet); }
+
+    Round::Round(const int initialBet, Shoe& shoe) : mShoe(shoe) { initRound(initialBet); }
 
     void Round::dealInitCards() {
         Logger::debug("Dealing initial cards");

@@ -45,6 +45,8 @@ namespace blackjack {
 
             explicit Round(int initialBet);
 
+            Round(int initialBet, Shoe& shoe);
+
             void handlePlayerInitAction(char choice, Player& player);
 
             void handlePlayerAction(char choice, std::size_t handIdx, const Player& player);
@@ -68,22 +70,26 @@ namespace blackjack {
             static std::string_view toString(PlayerOutcome playerOutcome);
 
         private:
-            Shoe mShoe{};
+         Shoe mDefaultShoe{};
 
-            std::vector<PlayerHand> mPlayerHands{};
+         Shoe& mShoe{mDefaultShoe};
 
-            Hand mDealerHand{};
+         std::vector<PlayerHand> mPlayerHands{};
 
-            void dealInitCards();
+         Hand mDealerHand{};
 
-            bool mHoleCardRevealed{false};
+         void dealInitCards();
 
-            void revealDealerHoleCard();
+         bool mHoleCardRevealed{false};
 
-            void handleDoubleDownAction(PlayerHand& hand, const Player& player);
+         void revealDealerHoleCard();
 
-            void handleSplitAction(std::size_t handIdx, const Player& player);
+         void handleDoubleDownAction(PlayerHand& hand, const Player& player);
 
-            static constexpr Action toAction(char c);
+         void handleSplitAction(std::size_t handIdx, const Player& player);
+
+         void initRound(const int initialBet);
+
+         static constexpr Action toAction(char c);
     };
 }
