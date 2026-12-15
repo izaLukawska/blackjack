@@ -184,7 +184,6 @@ class TestRound : public QObject {
     void should_returnTrue_whenPlayerHasBlackjackOnly() {
         // given
         Player player{makePlayerWithActiveBet()};
-        const double bankrollBefore{player.getBankroll()};
         const int activeBet{player.getActiveBet()};
         ScriptedShoe shoe{TestShoes::playerBlackjack()};
         Round round{activeBet, shoe};
@@ -194,13 +193,11 @@ class TestRound : public QObject {
 
         // then
         QVERIFY(resolved);
-        QCOMPARE(player.getBankroll(), bankrollBefore + 1.5 * activeBet);
     }
 
     void should_returnTrue_whenBothHaveBlackjack() {
         // given
         Player player{makePlayerWithActiveBet()};
-        const double bankrollBefore{player.getBankroll()};
         const int activeBet{player.getActiveBet()};
         ScriptedShoe shoe{TestShoes::bothBlackjack()};
         Round round{activeBet, shoe};
@@ -210,13 +207,11 @@ class TestRound : public QObject {
 
         // then
         QVERIFY(resolved);
-        QCOMPARE(player.getBankroll(), bankrollBefore);
     }
 
     void should_returnTrue_whenDealerHasBlackjackOnly() {
         // given
         Player player{makePlayerWithActiveBet()};
-        const double bankrollBefore{player.getBankroll()};
         const int activeBet{player.getActiveBet()};
         ScriptedShoe shoe{TestShoes::dealerBlackjack()};
         Round round{activeBet, shoe};
@@ -226,13 +221,11 @@ class TestRound : public QObject {
 
         // then
         QVERIFY(resolved);
-        QCOMPARE(player.getBankroll(), bankrollBefore - activeBet);
     }
 
     void should_returnFalse_whenNeitherHasBlackjack() {
         // given
         Player player{makePlayerWithActiveBet()};
-        const double bankrollBefore{player.getBankroll()};
         const int activeBet{player.getActiveBet()};
         ScriptedShoe shoe{TestShoes::neitherBlackjack()};
         Round round{activeBet, shoe};
@@ -242,7 +235,6 @@ class TestRound : public QObject {
 
         // then
         QVERIFY(!resolved);
-        QCOMPARE(player.getBankroll(), bankrollBefore);
     }
 
     void should_drawCardsUntilStandValue_whenDealerTotalIsBelowStandValue() {
@@ -344,6 +336,8 @@ class TestRound : public QObject {
         QCOMPARE(Round::toString(Round::PlayerOutcome::loss), std::string_view{"Player lost"});
         QCOMPARE(Round::toString(Round::PlayerOutcome::bust), std::string_view{"Player busted"});
         QCOMPARE(Round::toString(Round::PlayerOutcome::push), std::string_view{"Push"});
+        QCOMPARE(Round::toString(Round::PlayerOutcome::surrendered), std::string_view{"Player surrendered"});
+        QCOMPARE(Round::toString(Round::PlayerOutcome::playerBlackjack), std::string_view{"Player Blackjack"});
     }
 
     void should_drawCard_whenHandleHitAction() {
@@ -374,12 +368,9 @@ class TestRound : public QObject {
         QCOMPARE(round.getPlayerHands().at(0).getHandTotal(), 17);
     }
 
-    void should_halfBet_whenHandleSurrenderInitAction() {
+    void should_markSurrendered_whenHandleSurrenderInitAction() {
         // given
         Player player{makePlayerWithActiveBet()};
-        const double bankrollBefore{player.getBankroll()};
-        const double halfBet{player.getActiveBet() / 2.0};
-        const double expectedBankroll{bankrollBefore - halfBet};
         ScriptedShoe shoe{TestShoes::neitherBlackjack()};
         Round round{player.getActiveBet(), shoe};
 
@@ -387,22 +378,23 @@ class TestRound : public QObject {
         round.handlePlayerInitAction('r', player);
 
         // then
-        QCOMPARE(player.getBankroll(), expectedBankroll);
-        QCOMPARE(player.getActiveBet(), 0);
+        QVERIFY(round.getPlayerHands().at(0).getIsSurrendered());
+        QCOMPARE(round.roundOutcome(round.getPlayerHands().at(0)), Round::PlayerOutcome::surrendered);
     }
 
     void should_doubleActiveBet_whenHandleDoubleDownAction_success() {
         // given
         Player player{makePlayerWithActiveBet()};
-        int initBet{player.getActiveBet()};
-        ScriptedShoe shoe{TestShoes::neitherBlackjack()};
+        const int initBet{player.getActiveBet()};
+        ScriptedShoe shoe{TestShoes::playerDrawsToTwentyOne()};
         Round round{player.getActiveBet(), shoe};
 
         // when
         round.handlePlayerInitAction('d', player);
 
         // then
-        QCOMPARE(player.getActiveBet(), initBet * 2);
+        QCOMPARE(round.getPlayerHands().at(0).getCards().size(), std::size_t{3});
+        QCOMPARE(round.getPlayerHands().at(0).getBet(), initBet * 2);
     }
 
     void should_returnTotalActiveBetSum() {
