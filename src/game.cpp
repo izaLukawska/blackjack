@@ -69,11 +69,17 @@ namespace blackjack {
     void Game::handlePlayerOutcome(const Round::PlayerOutcome outcome, const int handBet) {
         Logger::info("Outcome: {}", Round::toString(outcome));
 
-        switch(outcome) {
+        switch (outcome) {
             case Round::PlayerOutcome::win:
                 mPlayer.increaseBankroll(handBet);
                 Logger::info("Bankroll increased by {}; new bankroll: {}", handBet, mPlayer.getBankroll());
                 break;
+            case Round::PlayerOutcome::playerBlackjack: {
+                const double payout{1.5 * handBet};
+                mPlayer.increaseBankroll(payout);
+                Logger::info("Blackjack payout +{}; new bankroll: {}", payout, mPlayer.getBankroll());
+                break;
+            }
             case Round::PlayerOutcome::loss:
             case Round::PlayerOutcome::bust:
                 mPlayer.decreaseBankroll(handBet);
@@ -82,6 +88,12 @@ namespace blackjack {
             case Round::PlayerOutcome::push:
                 Logger::info("Push; bankroll remains: {}", mPlayer.getBankroll());
                 break;
+            case Round::PlayerOutcome::surrendered: {
+                const double halfBet{handBet / 2.0};
+                mPlayer.decreaseBankroll(halfBet);
+                Logger::info("Surrendered; bankroll decreased by {}; new bankroll: {}", halfBet, mPlayer.getBankroll());
+                break;
+            }
         }
     }
 
@@ -100,8 +112,8 @@ namespace blackjack {
     }
 
     bool Game::anyHandAlive(const Round& round) {
-        for(const PlayerHand& hand : round.getPlayerHands()) {
-            if(!hand.isBust()) {
+        for (const PlayerHand& hand : round.getPlayerHands()) {
+            if (!hand.isBust() && !hand.getIsSurrendered()) {
                 return true;
             }
         }
@@ -123,7 +135,19 @@ namespace blackjack {
 
         Round round{mPlayer.getActiveBet()};
 
-        if(round.resolvedInitGameState(mPlayer)) {
+        if (round.resolvedInitGameState()) {
+            const PlayerHand& initialHand{round.getPlayerHands().at(0)};
+            const bool playerBj{initialHand.isBlackjack()};
+            const bool dealerBj{round.getDealerHand().isBlackjack()};
+
+            if (playerBj && !dealerBj) {
+                handlePlayerOutcome(Round::PlayerOutcome::playerBlackjack, initialHand.getBet());
+            } else if (!playerBj && dealerBj) {
+                handlePlayerOutcome(Round::PlayerOutcome::loss, initialHand.getBet());
+            } else {
+                handlePlayerOutcome(Round::PlayerOutcome::push, initialHand.getBet());
+            }
+
             mPlayer.resetActiveBet();
             Logger::info("Round ended on initial deal. Bankroll: {}", mPlayer.getBankroll());
             return;
@@ -134,18 +158,18 @@ namespace blackjack {
         const char initChoice{getAction(true, canInitDouble, canInitSplit)};
         round.handlePlayerInitAction(initChoice, mPlayer);
 
-        if(initChoice == 'r' || initChoice == 'R') {
-            Logger::info("Player surrendered. Bankroll: {}", mPlayer.getBankroll());
-            return;
-        }
+        const bool surrendered{initChoice == 'r' || initChoice == 'R'};
+        if (!surrendered) {
+            playPlayerTurns(round, initChoice);
 
-        playPlayerTurns(round, initChoice);
-
-        if(anyHandAlive(round)) {
-            Logger::debug("Dealer turn starting");
-            round.playDealerTurn();
+            if (anyHandAlive(round)) {
+                Logger::debug("Dealer turn starting");
+                round.playDealerTurn();
+            } else {
+                Logger::debug("All player hands busted; skipping dealer turn");
+            }
         } else {
-            Logger::debug("All player hands busted; skipping dealer turn");
+            Logger::info("Player surrendered; skipping remaining player and dealer turns");
         }
 
         settleRoundHands(round);

@@ -36,21 +36,19 @@ namespace blackjack {
         Logger::info("TOTAL SCORE (D visible): {}", mDealerHand.getCards().front().getValue());
     }
 
-    bool Round::resolvedInitGameState(Player& player) {
-        if(mPlayerHands[0].isBlackjack()) {
+    bool Round::resolvedInitGameState() {
+        if (mPlayerHands[0].isBlackjack()) {
             revealDealerHoleCard();
-            if(mDealerHand.isBlackjack()) {
+            if (mDealerHand.isBlackjack()) {
                 Logger::info("Push (both Blackjack)");
             } else {
                 Logger::info("Player Blackjack (pays 1.5x)");
-                player.increaseBankroll(1.5 * player.getActiveBet());
             }
             return true;
         }
 
-        if(mDealerHand.isBlackjack()) {
+        if (mDealerHand.isBlackjack()) {
             Logger::info("Dealer Blackjack (dealer wins)");
-            player.decreaseBankroll(player.getActiveBet());
             return true;
         }
 
@@ -78,7 +76,11 @@ namespace blackjack {
     }
 
     Round::PlayerOutcome Round::roundOutcome(const PlayerHand& playerHand) const {
-        if(playerHand.isBust()) {
+        if (playerHand.getIsSurrendered()) {
+            return PlayerOutcome::surrendered;
+        }
+
+        if (playerHand.isBust()) {
             return PlayerOutcome::bust;
         }
 
@@ -110,6 +112,10 @@ namespace blackjack {
                 return "Player busted";
             case PlayerOutcome::push:
                 return "Push";
+            case PlayerOutcome::surrendered:
+                return "Player surrendered";
+            case PlayerOutcome::playerBlackjack:
+                return "Player Blackjack";
             default:
                 throw std::runtime_error("Invalid outcome");
         }
@@ -147,10 +153,8 @@ namespace blackjack {
                 break;
             }
             case Action::surrender: {
-                const double halfBet{player.getActiveBet() / 2.0};
-                player.decreaseBankroll(halfBet);
-                Logger::info("Surrendered; lost {} (half bet)", halfBet);
-                player.resetActiveBet();
+                mPlayerHands[0].markAsSurrendered();
+                Logger::info("Hand 0 surrendered");
                 printTotal(mPlayerHands[0]);
                 break;
             }

@@ -39,9 +39,7 @@ namespace blackjack {
                 stand, hit, doubleDown, surrender, split
             };
 
-            enum class PlayerOutcome {
-                win, loss, bust, push
-            };
+            enum class PlayerOutcome { win, loss, bust, push, surrendered, playerBlackjack };
 
             explicit Round(int initialBet);
 
@@ -53,7 +51,7 @@ namespace blackjack {
 
             void playDealerTurn();
 
-            bool resolvedInitGameState(Player& player);
+            bool resolvedInitGameState();
 
             PlayerOutcome roundOutcome(const PlayerHand& playerHand) const;
 

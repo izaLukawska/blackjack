@@ -190,7 +190,7 @@ class TestRound : public QObject {
         Round round{activeBet, shoe};
 
         // when
-        const bool resolved{round.resolvedInitGameState(player)};
+        const bool resolved{round.resolvedInitGameState()};
 
         // then
         QVERIFY(resolved);
@@ -206,7 +206,7 @@ class TestRound : public QObject {
         Round round{activeBet, shoe};
 
         // when
-        const bool resolved{round.resolvedInitGameState(player)};
+        const bool resolved{round.resolvedInitGameState()};
 
         // then
         QVERIFY(resolved);
@@ -222,7 +222,7 @@ class TestRound : public QObject {
         Round round{activeBet, shoe};
 
         // when
-        const bool resolved{round.resolvedInitGameState(player)};
+        const bool resolved{round.resolvedInitGameState()};
 
         // then
         QVERIFY(resolved);
@@ -238,7 +238,7 @@ class TestRound : public QObject {
         Round round{activeBet, shoe};
 
         // when
-        const bool resolved{round.resolvedInitGameState(player)};
+        const bool resolved{round.resolvedInitGameState()};
 
         // then
         QVERIFY(!resolved);

@@ -12,14 +12,13 @@ namespace blackjack {
                 addCard(initialCard);
             }
 
-            void markAsSplit() {
-                mIsSplit = true;
-            }
+            void markAsSplit() { mIsSplit = true; }
 
-            bool getIsSplit() const {
-                return mIsSplit;
-            }
+            void markAsSurrendered() { mIsSurrendered = true; }
 
+            bool getIsSplit() const { return mIsSplit; }
+
+            bool getIsSurrendered() const { return mIsSurrendered; }
             int getBet() const {
                 return mBet;
             }
@@ -29,8 +28,10 @@ namespace blackjack {
             }
 
         private:
-            bool mIsSplit{};
+         bool mIsSurrendered{};
 
-            int mBet{};
+         bool mIsSplit{};
+
+         int mBet{};
     };
 }
