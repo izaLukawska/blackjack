@@ -2,8 +2,8 @@
 #include "card.hpp"
 
 using namespace blackjack;
-using Suit = blackjack::Card::Suit;
-using Rank = blackjack::Card::Rank;
+using Suit = Card::Suit;
+using Rank = Card::Rank;
 
 class TestCard : public QObject {
     Q_OBJECT

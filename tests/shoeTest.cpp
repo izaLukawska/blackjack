@@ -1,10 +1,12 @@
 #include <QTest>
 #include <cstddef>
+#include "card.hpp"
+#include "config.hpp"
 #include "shoe.hpp"
 
 using namespace blackjack;
-using Suit = blackjack::Card::Suit;
-using Rank = blackjack::Card::Rank;
+using Suit = Card::Suit;
+using Rank = Card::Rank;
 
 namespace {
     void drawCards(Shoe& shoe, std::size_t count) {

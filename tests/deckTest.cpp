@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include "card.hpp"
 #include "deck.hpp"
 
 using namespace blackjack;
