@@ -1,30 +1,46 @@
-# CMake build directories & generated files
+# Build directories
 build/
+build-cov/
 cmake-build-*/
+out/
+
+# CMake & Ninja generated files
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
 compile_commands.json
 Makefile
-*.ninja
+build.ninja
+.ninja_deps
+.ninja_log
+*_autogen/
 
-# Compiled binaries & object files
+# CTest / CDash artifacts
+CTestTestfile.cmake
+DartConfiguration.tcl
+Testing/
+
+# Qt Creator & JetBrains IDE files
+.qt/
+CMakeLists.txt.user
+*.user
+.idea/
+*.iml
+
+# Compiled binaries, libraries & object files
 *.o
+*.obj
 *.out
-*.so
 *.a
-
-# Compiled executable names
+*.so
+*.dylib
+*.dll
+*.exe
 /blackjack
 /run_tests
 
-# IntelliJ / CLion local files
-.idea/
-*.iml
-out/
-
 # OS & editor clutter
 .DS_Store
-*.swp*.user
-CMakeLists.txt.user
-build-cov/
+*~
+*.swp
+*.swo
